@@ -1,0 +1,1185 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  4.096kB
+Step 1/13 : FROM ubuntu:22.04
+ ---> b000e69a50ff
+Step 2/13 : ENV DEBIAN_FRONTEND=noninteractive
+ ---> Using cache
+ ---> 54e9da83f066
+Step 3/13 : RUN apt-get update && apt-get install -y --no-install-recommends       build-essential cmake git ca-certificates pkg-config python3       libeigen3-dev libopencv-dev       libboost-serialization-dev libboost-filesystem-dev libssl-dev       libglew-dev libgl1-mesa-dev libegl1-mesa-dev libepoxy-dev       libx11-dev libxext-dev libxkbcommon-dev libwayland-dev wayland-protocols     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> d283c2df556a
+Step 4/13 : RUN git clone --depth 1 --branch v0.8 https://github.com/stevenlovegrove/Pangolin.git /opt/Pangolin  && cd /opt/Pangolin && mkdir build && cd build  && cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_TOOLS=OFF              -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF  && make -j2 && make install && ldconfig  && rm -rf /opt/Pangolin/.git
+ ---> Using cache
+ ---> a55feb9ac51a
+Step 5/13 : RUN git clone --depth 1 https://github.com/UZ-SLAMLab/ORB_SLAM3.git /opt/ORB_SLAM3
+ ---> Using cache
+ ---> dc0752ebbb0c
+Step 6/13 : WORKDIR /opt/ORB_SLAM3
+ ---> Using cache
+ ---> 98fbc8260ebc
+Step 7/13 : RUN sed -i 's/++11/++14/g' CMakeLists.txt Thirdparty/DBoW2/CMakeLists.txt Thirdparty/g2o/CMakeLists.txt  && sed -i 's/System::RGBD,true/System::RGBD,false/' Examples/RGB-D/rgbd_tum.cc  && grep -n "System::RGBD,false" Examples/RGB-D/rgbd_tum.cc
+ ---> Using cache
+ ---> dfe1d0c3d58d
+Step 8/13 : RUN cd Thirdparty/DBoW2 && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+ ---> Using cache
+ ---> 4376da11f56b
+Step 9/13 : RUN cd Thirdparty/g2o   && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+ ---> Using cache
+ ---> 5492e32ada89
+Step 10/13 : RUN cd Thirdparty/Sophus && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+ ---> Using cache
+ ---> 58d0d190e77d
+Step 11/13 : RUN cd Vocabulary && tar -xf ORBvoc.txt.tar.gz
+ ---> Using cache
+ ---> 5c3648fdc512
+Step 12/13 : RUN mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j1  && ls -la /opt/ORB_SLAM3/Examples/RGB-D/rgbd_tum
+ ---> Using cache
+ ---> 92f622f4767b
+Step 13/13 : RUN sed -i 's/mCurrentFrame.N>500/mCurrentFrame.N>100/' src/Tracking.cc  && grep -n "mCurrentFrame.N>100" src/Tracking.cc  && cd build && make -j1
+ ---> Running in de67ac1e56bf
+2337:    if(mCurrentFrame.N>100)
+Consolidate compiler generated dependencies of target ORB_SLAM3
+[  1%] Building CXX object CMakeFiles/ORB_SLAM3.dir/src/Tracking.cc.o
+[91mIn file included from /opt/ORB_SLAM3/include/Frame.h:30,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/ImuTypes.h: In member function 'void ORB_SLAM3::IMU::Preintegrated::printMeasurements() const':
+/opt/ORB_SLAM3/include/ImuTypes.h:204:23: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<ORB_SLAM3::IMU::Preintegrated::integrable>::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+  204 |         for(int i=0; i<mvMeasurements.size(); i++){
+      |                      ~^~~~~~~~~~~~~~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: At global scope:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:74: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                          ^~~~~~~~~~
+[0m[91mIn file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:82: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                                  ^~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:82: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                                  ^~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<3, Eigen::Matrix<double, 3, 1> >':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_sba.h:40:35:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<6, g2o::SE3Quat>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:59:33:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<6, g2o::SE3Quat, g2o::VertexSE3Expmap, g2o::VertexSE3Expmap>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:83:24:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+[0m[91mIn file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<2, Eigen::Matrix<double, 2, 1>, g2o::VertexSBAPointXYZ, g2o::VertexSE3Expmap>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:114:35:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<3, Eigen::Matrix<double, 3, 1>, g2o::VertexSBAPointXYZ, g2o::VertexSE3Expmap>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:146:41:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<7, g2o::Sim3>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_seven_dof_expmap.h:48:35:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<7, g2o::Sim3, g2o::VertexSim3Expmap, g2o::VertexSim3Expmap>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_seven_dof_expmap.h:99:27:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+[0m[91mIn file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<2, Eigen::Matrix<double, 2, 1>, g2o::VertexSBAPointXYZ, g2o::VertexSim3Expmap>':
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_seven_dof_expmap.h:130:36:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/include/Atlas.h:27,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:25,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h: In constructor 'ORB_SLAM3::KannalaBrandt8::KannalaBrandt8(std::vector<float>)':
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:102:21: warning: 'ORB_SLAM3::KannalaBrandt8::precision' will be initialized after [-Wreorder]
+  102 |         const float precision;
+      |                     ^~~~~~~~~
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:88:26: warning:   'std::vector<int> ORB_SLAM3::KannalaBrandt8::mvLappingArea' [-Wreorder]
+   88 |         std::vector<int> mvLappingArea;
+      |                          ^~~~~~~~~~~~~
+In file included from /opt/ORB_SLAM3/include/Atlas.h:27,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:25,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:47:9: warning:   when initialized here [-Wreorder]
+   47 |         KannalaBrandt8(const std::vector<float> _vParameters) : GeometricCamera(_vParameters), precision(1e-6), mvLappingArea(2,0) ,tvr(nullptr) {
+      |         ^~~~~~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/include/Atlas.h:27,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:25,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h: In constructor 'ORB_SLAM3::KannalaBrandt8::KannalaBrandt8(std::vector<float>, float)':
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:102:21: warning: 'ORB_SLAM3::KannalaBrandt8::precision' will be initialized after [-Wreorder]
+  102 |         const float precision;
+      |                     ^~~~~~~~~
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:88:26: warning:   'std::vector<int> ORB_SLAM3::KannalaBrandt8::mvLappingArea' [-Wreorder]
+   88 |         std::vector<int> mvLappingArea;
+      |                          ^~~~~~~~~~~~~
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:53:9: warning:   when initialized here [-Wreorder]
+   53 |         KannalaBrandt8(const std::vector<float> _vParameters, const float _precision) : GeometricCamera(_vParameters),
+      |         ^~~~~~~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h: In constructor 'ORB_SLAM3::KannalaBrandt8::KannalaBrandt8(ORB_SLAM3::KannalaBrandt8*)':
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:102:21: warning: 'ORB_SLAM3::KannalaBrandt8::precision' will be initialized after [-Wreorder]
+  102 |         const float precision;
+      |                     ^~~~~~~~~
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:88:26: warning:   'std::vector<int> ORB_SLAM3::KannalaBrandt8::mvLappingArea' [-Wreorder]
+   88 |         std::vector<int> mvLappingArea;
+      |                          ^~~~~~~~~~~~~
+/opt/ORB_SLAM3/include/CameraModels/KannalaBrandt8.h:59:9: warning:   when initialized here [-Wreorder]
+   59 |         KannalaBrandt8(KannalaBrandt8* pKannala) : GeometricCamera(pKannala->mvParameters), precision(pKannala->precision), mvLappingArea(2,0) ,tvr(nullptr) {
+      |         ^~~~~~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/include/G2oTypes.h:25,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:25:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/core/base_multi_edge.h: At global scope:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/core/base_multi_edge.h:69:54: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   69 |       typedef Eigen::Map<MatrixXd, MatrixXd::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                      ^~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<6, ORB_SLAM3::ImuCamPose>':
+/opt/ORB_SLAM3/include/G2oTypes.h:130:32:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<4, ORB_SLAM3::ImuCamPose>':
+/opt/ORB_SLAM3/include/G2oTypes.h:155:36:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<2, ORB_SLAM3::GDirection>':
+/opt/ORB_SLAM3/include/G2oTypes.h:274:32:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<1, double>':
+/opt/ORB_SLAM3/include/G2oTypes.h:296:33:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:37,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h: In instantiation of 'class g2o::BaseVertex<1, ORB_SLAM3::InvDepthPoint>':
+/opt/ORB_SLAM3/include/G2oTypes.h:321:36:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_vertex.h:62:72: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   62 |     typedef Eigen::Map<Matrix<double, D, D>, Matrix<double,D,D>::Flags & AlignedBit ? Aligned : Unaligned >  HessianBlockType;
+      |                                                                  ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<2, Eigen::Matrix<double, 2, 1>, g2o::VertexSBAPointXYZ, ORB_SLAM3::VertexPose>':
+/opt/ORB_SLAM3/include/G2oTypes.h:342:30:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<3, Eigen::Matrix<double, 3, 1>, g2o::VertexSBAPointXYZ, ORB_SLAM3::VertexPose>':
+/opt/ORB_SLAM3/include/G2oTypes.h:425:32:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<3, Eigen::Matrix<double, 3, 1>, ORB_SLAM3::VertexGyroBias, ORB_SLAM3::VertexGyroBias>':
+/opt/ORB_SLAM3/include/G2oTypes.h:635:32:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<3, Eigen::Matrix<double, 3, 1>, ORB_SLAM3::VertexAccBias, ORB_SLAM3::VertexAccBias>':
+/opt/ORB_SLAM3/include/G2oTypes.h:671:31:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h: In instantiation of 'class g2o::BaseBinaryEdge<6, Eigen::Matrix<double, 6, 1, 0, 6, 1>, ORB_SLAM3::VertexPose4DoF, ORB_SLAM3::VertexPose4DoF>':
+/opt/ORB_SLAM3/include/G2oTypes.h:817:30:   required from here
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:59:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   59 |       typedef Eigen::Map<Matrix<double, Di, Dj>, Matrix<double, Di, Dj>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+In file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/types_six_dof_expmap.h:38,
+                 from /opt/ORB_SLAM3/include/Converter.h:26,
+                 from /opt/ORB_SLAM3/include/Frame.h:33,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/Thirdparty/g2o/g2o/types/../core/base_binary_edge.h:60:80: warning: 'Eigen::AlignedBit' is deprecated [-Wdeprecated-declarations]
+   60 |       typedef Eigen::Map<Matrix<double, Dj, Di>, Matrix<double, Dj, Di>::Flags & AlignedBit ? Aligned : Unaligned > HessianBlockTransposedType;
+      |                                                                          ~~~~~~^~~~~~~~~~~~
+[0m[91mIn file included from /usr/include/eigen3/Eigen/Core:161,
+                 from /usr/include/eigen3/Eigen/LU:11,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/so2.hpp:12,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/se2.hpp:7,
+                 from /opt/ORB_SLAM3/Thirdparty/Sophus/sophus/geometry.hpp:7,
+                 from /opt/ORB_SLAM3/include/Frame.h:28,
+                 from /opt/ORB_SLAM3/include/KeyFrame.h:28,
+                 from /opt/ORB_SLAM3/include/MapPoint.h:23,
+                 from /opt/ORB_SLAM3/include/FrameDrawer.h:24,
+                 from /opt/ORB_SLAM3/include/Viewer.h:23,
+                 from /opt/ORB_SLAM3/include/Tracking.h:26,
+                 from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/usr/include/eigen3/Eigen/src/Core/util/Constants.h:167:37: note: declared here
+  167 | EIGEN_DEPRECATED const unsigned int AlignedBit = 0x80;
+      |                                     ^~~~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/Tracking.h: In constructor 'ORB_SLAM3::Tracking::Tracking(ORB_SLAM3::System*, ORB_SLAM3::ORBVocabulary*, ORB_SLAM3::FrameDrawer*, ORB_SLAM3::MapDrawer*, ORB_SLAM3::Atlas*, ORB_SLAM3::KeyFrameDatabase*, const string&, int, ORB_SLAM3::Settings*, const string&)':
+/opt/ORB_SLAM3/include/Tracking.h:284:10: warning: 'ORB_SLAM3::Tracking::bStepByStep' will be initialized after [-Wreorder]
+  284 |     bool bStepByStep;
+      |          ^~~~~~~~~~~
+/opt/ORB_SLAM3/include/Tracking.h:282:18: warning:   'ORB_SLAM3::FrameDrawer* ORB_SLAM3::Tracking::mpFrameDrawer' [-Wreorder]
+  282 |     FrameDrawer* mpFrameDrawer;
+      |                  ^~~~~~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc:44:1: warning:   when initialized here [-Wreorder]
+   44 | Tracking::Tracking(System *pSys, ORBVocabulary* pVoc, FrameDrawer *pFrameDrawer, MapDrawer *pMapDrawer, Atlas *pAtlas, KeyFrameDatabase* pKFDB, const string &strSettingPath, const int sensor, Settings* settings, const string &_nameSeq):
+      | ^~~~~~~~
+[0m[91mIn file included from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/Tracking.h:329:10: warning: 'ORB_SLAM3::Tracking::mbCreatedMap' will be initialized after [-Wreorder]
+  329 |     bool mbCreatedMap;
+      |          ^~~~~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/include/Tracking.h:325:18: warning:   'unsigned int ORB_SLAM3::Tracking::mnFirstFrameId' [-Wreorder]
+  325 |     unsigned int mnFirstFrameId;
+      |                  ^~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:44:1: warning:   when initialized here [-Wreorder]
+   44 | Tracking::Tracking(System *pSys, ORBVocabulary* pVoc, FrameDrawer *pFrameDrawer, MapDrawer *pMapDrawer, Atlas *pAtlas, KeyFrameDatabase* pKFDB, const string &strSettingPath, const int sensor, Settings* settings, const string &_nameSeq):
+      | ^~~~~~~~
+In file included from /opt/ORB_SLAM3/src/Tracking.cc:20:
+/opt/ORB_SLAM3/include/Tracking.h:352:33: warning: 'ORB_SLAM3::Tracking::mpCamera2' will be initialized after [-Wreorder]
+  352 |     GeometricCamera* mpCamera, *mpCamera2;
+      |                                 ^~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/include/Tracking.h:319:15: warning:   'ORB_SLAM3::KeyFrame* ORB_SLAM3::Tracking::mpLastKeyFrame' [-Wreorder]
+  319 |     KeyFrame* mpLastKeyFrame;
+      |               ^~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:44:1: warning:   when initialized here [-Wreorder]
+   44 | Tracking::Tracking(System *pSys, ORBVocabulary* pVoc, FrameDrawer *pFrameDrawer, MapDrawer *pMapDrawer, Atlas *pAtlas, KeyFrameDatabase* pKFDB, const string &strSettingPath, const int sensor, Settings* settings, const string &_nameSeq):
+      | ^~~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'void ORB_SLAM3::Tracking::Track()':
+/opt/ORB_SLAM3/src/Tracking.cc:2167:96: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2167 |         if((mCurrentFrame.mnId<(mnLastRelocFrameId+mnFramesToResetIMU)) && (mCurrentFrame.mnId > mnFramesToResetIMU) &&
+      |                                                                             ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'bool ORB_SLAM3::Tracking::TrackLocalMap()':
+/opt/ORB_SLAM3/src/Tracking.cc:2969:9: warning: variable 'inliers' set but not used [-Wunused-but-set-variable]
+ 2969 |     int inliers;
+      |         ^~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'void ORB_SLAM3::Tracking::SearchLocalPoints()':
+/opt/ORB_SLAM3/src/Tracking.cc:3413:13: warning: unused variable 'matches' [-Wunused-variable]
+ 3413 |         int matches = matcher.SearchByProjection(mCurrentFrame, mvpLocalMapPoints, th, mpLocalMapper->mbFarPoints, mpLocalMapper->mThFarPoints);
+      |             ^~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'void ORB_SLAM3::Tracking::UpdateFrameIMU(float, const ORB_SLAM3::IMU::Bias&, ORB_SLAM3::KeyFrame*)':
+/opt/ORB_SLAM3/src/Tracking.cc:3983:18: warning: unused variable 'index' [-Wunused-variable]
+ 3983 |     unsigned int index = mnFirstFrameId;
+      |                  ^~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'bool ORB_SLAM3::Tracking::ParseORBParamFile(cv::FileStorage&)':
+/opt/ORB_SLAM3/src/Tracking.cc:1289:100: warning: 'nLevels' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1289 |         mpIniORBextractor = new ORBextractor(5*nFeatures,fScaleFactor,nLevels,fIniThFAST,fMinThFAST);
+      |                                                                                                    ^
+/opt/ORB_SLAM3/src/Tracking.cc:1289:100: warning: 'fScaleFactor' may be used uninitialized in this function [-Wmaybe-uninitialized]
+/opt/ORB_SLAM3/src/Tracking.cc:1292:41: warning: 'nFeatures' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1292 |     cout << "- Number of Features: " << nFeatures << endl;
+      |                                         ^~~~~~~~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'bool ORB_SLAM3::Tracking::ParseCamParamFile(cv::FileStorage&)':
+/opt/ORB_SLAM3/src/Tracking.cc:785:27: warning: 'k4' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  785 |         float k1, k2, k3, k4;
+      |                           ^~
+/opt/ORB_SLAM3/src/Tracking.cc:785:23: warning: 'k3' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  785 |         float k1, k2, k3, k4;
+      |                       ^~
+/opt/ORB_SLAM3/src/Tracking.cc:785:19: warning: 'k2' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  785 |         float k1, k2, k3, k4;
+      |                   ^~
+/opt/ORB_SLAM3/src/Tracking.cc:785:15: warning: 'k1' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  785 |         float k1, k2, k3, k4;
+      |               ^~
+/opt/ORB_SLAM3/src/Tracking.cc:890:20: warning: 'cy' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  890 |                 cy = cy * mImageScale;
+      |                 ~~~^~~~~~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:889:20: warning: 'cx' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  889 |                 cx = cx * mImageScale;
+      |                 ~~~^~~~~~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:888:20: warning: 'fy' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  888 |                 fy = fy * mImageScale;
+      |                 ~~~^~~~~~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:887:20: warning: 'fx' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  887 |                 fx = fx * mImageScale;
+      |                 ~~~^~~~~~~~~~~~~~~~~~
+/opt/ORB_SLAM3/src/Tracking.cc:628:27: warning: 'cy' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  628 |         float fx, fy, cx, cy;
+      |                           ^~
+/opt/ORB_SLAM3/src/Tracking.cc:628:23: warning: 'cx' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  628 |         float fx, fy, cx, cy;
+      |                       ^~
+/opt/ORB_SLAM3/src/Tracking.cc:628:19: warning: 'fy' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  628 |         float fx, fy, cx, cy;
+      |                   ^~
+/opt/ORB_SLAM3/src/Tracking.cc:628:15: warning: 'fx' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  628 |         float fx, fy, cx, cy;
+      |               ^~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'bool ORB_SLAM3::Tracking::ParseIMUParamFile(cv::FileStorage&)':
+/opt/ORB_SLAM3/src/Tracking.cc:1419:59: warning: 'Naw' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1419 |     mpImuCalib = new IMU::Calib(Tbc,Ng*sf,Na*sf,Ngw/sf,Naw/sf);
+      |                                                        ~~~^~~
+/opt/ORB_SLAM3/src/Tracking.cc:1419:52: warning: 'Ngw' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1419 |     mpImuCalib = new IMU::Calib(Tbc,Ng*sf,Na*sf,Ngw/sf,Naw/sf);
+      |                                                 ~~~^~~
+/opt/ORB_SLAM3/src/Tracking.cc:1419:45: warning: 'Na' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1419 |     mpImuCalib = new IMU::Calib(Tbc,Ng*sf,Na*sf,Ngw/sf,Naw/sf);
+      |                                           ~~^~~
+/opt/ORB_SLAM3/src/Tracking.cc:1419:39: warning: 'Ng' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 1419 |     mpImuCalib = new IMU::Calib(Tbc,Ng*sf,Na*sf,Ngw/sf,Naw/sf);
+      |                                     ~~^~~
+[0m[91m/opt/ORB_SLAM3/src/Tracking.cc: In member function 'void ORB_SLAM3::Tracking::Track()':
+/opt/ORB_SLAM3/src/Tracking.cc:2125:13: warning: 'bOK' may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 2125 |             if(bOK)
+      |             ^~
+[0m[  2%] Linking CXX shared library ../lib/libORB_SLAM3.so
+[ 26%] Built target ORB_SLAM3
+Consolidate compiler generated dependencies of target rgbd_tum
+[ 27%] Linking CXX executable ../Examples/RGB-D/rgbd_tum
+[ 28%] Built target rgbd_tum
+Consolidate compiler generated dependencies of target stereo_kitti
+[ 29%] Linking CXX executable ../Examples/Stereo/stereo_kitti
+[ 30%] Built target stereo_kitti
+Consolidate compiler generated dependencies of target stereo_euroc
+[ 31%] Linking CXX executable ../Examples/Stereo/stereo_euroc
+[ 32%] Built target stereo_euroc
+Consolidate compiler generated dependencies of target stereo_tum_vi
+[ 33%] Linking CXX executable ../Examples/Stereo/stereo_tum_vi
+[ 34%] Built target stereo_tum_vi
+Consolidate compiler generated dependencies of target mono_tum
+[ 35%] Linking CXX executable ../Examples/Monocular/mono_tum
+[ 36%] Built target mono_tum
+Consolidate compiler generated dependencies of target mono_kitti
+[ 37%] Linking CXX executable ../Examples/Monocular/mono_kitti
+[ 38%] Built target mono_kitti
+Consolidate compiler generated dependencies of target mono_euroc
+[ 39%] Linking CXX executable ../Examples/Monocular/mono_euroc
+[ 40%] Built target mono_euroc
+Consolidate compiler generated dependencies of target mono_tum_vi
+[ 40%] Linking CXX executable ../Examples/Monocular/mono_tum_vi
+[ 41%] Built target mono_tum_vi
+Consolidate compiler generated dependencies of target mono_inertial_euroc
+[ 42%] Linking CXX executable ../Examples/Monocular-Inertial/mono_inertial_euroc
+[ 43%] Built target mono_inertial_euroc
+Consolidate compiler generated dependencies of target mono_inertial_tum_vi
+[ 44%] Linking CXX executable ../Examples/Monocular-Inertial/mono_inertial_tum_vi
+[ 45%] Built target mono_inertial_tum_vi
+Consolidate compiler generated dependencies of target stereo_inertial_euroc
+[ 46%] Linking CXX executable ../Examples/Stereo-Inertial/stereo_inertial_euroc
+[ 47%] Built target stereo_inertial_euroc
+Consolidate compiler generated dependencies of target stereo_inertial_tum_vi
+[ 48%] Linking CXX executable ../Examples/Stereo-Inertial/stereo_inertial_tum_vi
+[ 49%] Built target stereo_inertial_tum_vi
+Consolidate compiler generated dependencies of target rgbd_tum_old
+[ 50%] Linking CXX executable ../Examples_old/RGB-D/rgbd_tum_old
+[ 51%] Built target rgbd_tum_old
+Consolidate compiler generated dependencies of target stereo_kitti_old
+[ 52%] Linking CXX executable ../Examples_old/Stereo/stereo_kitti_old
+[ 53%] Built target stereo_kitti_old
+Consolidate compiler generated dependencies of target stereo_euroc_old
+[ 54%] Linking CXX executable ../Examples_old/Stereo/stereo_euroc_old
+[ 55%] Built target stereo_euroc_old
+Consolidate compiler generated dependencies of target stereo_tum_vi_old
+[ 56%] Linking CXX executable ../Examples_old/Stereo/stereo_tum_vi_old
+[ 57%] Built target stereo_tum_vi_old
+Consolidate compiler generated dependencies of target mono_tum_old
+[ 58%] Linking CXX executable ../Examples_old/Monocular/mono_tum_old
+[ 59%] Built target mono_tum_old
+Consolidate compiler generated dependencies of target mono_kitti_old
+[ 60%] Linking CXX executable ../Examples_old/Monocular/mono_kitti_old
+[ 61%] Built target mono_kitti_old
+Consolidate compiler generated dependencies of target mono_euroc_old
+[ 62%] Linking CXX executable ../Examples_old/Monocular/mono_euroc_old
+[ 63%] Built target mono_euroc_old
+Consolidate compiler generated dependencies of target mono_tum_vi_old
+[ 64%] Linking CXX executable ../Examples_old/Monocular/mono_tum_vi_old
+[ 65%] Built target mono_tum_vi_old
+Consolidate compiler generated dependencies of target mono_inertial_euroc_old
+[ 65%] Linking CXX executable ../Examples_old/Monocular-Inertial/mono_inertial_euroc_old
+[ 66%] Built target mono_inertial_euroc_old
+Consolidate compiler generated dependencies of target mono_inertial_tum_vi_old
+[ 67%] Linking CXX executable ../Examples_old/Monocular-Inertial/mono_inertial_tum_vi_old
+[ 68%] Built target mono_inertial_tum_vi_old
+Consolidate compiler generated dependencies of target stereo_inertial_euroc_old
+[ 69%] Linking CXX executable ../Examples_old/Stereo-Inertial/stereo_inertial_euroc_old
+[ 69%] Built target stereo_inertial_euroc_old
+Consolidate compiler generated dependencies of target stereo_inertial_tum_vi_old
+[ 70%] Linking CXX executable ../Examples_old/Stereo-Inertial/stereo_inertial_tum_vi_old
+[ 71%] Built target stereo_inertial_tum_vi_old
+Consolidate compiler generated dependencies of target g2o
+[100%] Built target g2o
+ ---> Removed intermediate container de67ac1e56bf
+ ---> cbb4d0766669
+Successfully built cbb4d0766669
+Successfully tagged orbslam3:22.04

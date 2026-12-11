@@ -1,0 +1,41 @@
+[1/3] Jeu de données déjà extrait (/home/soukaina/slam_tests/orb_data) : on le réutilise. (supprime orb_data/ pour refaire)
+[2/3] ORB-SLAM3 (rejeu à vitesse réelle : ~durée du bag + chargement du vocabulaire)...
+LM: Active map reset, Done!!!
+mnFirstFrameId = 191
+mnInitialFrameId = 344
+0 Frames set to lost
+First KF:24; Map init KF:23
+New Map created with 86 points
+Shutdown
+-------
+
+median tracking time: 0.0259328
+mean tracking time: 0.0337352
+
+Saving camera trajectory to CameraTrajectory.txt ...
+
+Saving keyframe trajectory to KeyFrameTrajectory.txt ...
+[3/3] Évaluation (ATE vs vérité terrain)...
+=== ORB-SLAM3 (RGB-D) (bag bag_cam) ===
+ate_rmse_m                      : 3.165
+ate_mean_m                      : 2.936
+ate_median_m                    : 2.689
+ate_max_m                       : 5.917
+n_poses                         : 292
+gt_path_length_m                : 11.435
+est_path_length_m               : 20.063
+ate_rmse_percent_of_path        : 27.677
+final_error_m                   : 3.973
+frames_total                    : 621
+frames_tracked                  : 292
+tracked_percent                 : 47.021
+cpu_mean_percent_of_one_core    : 83.407
+cpu_peak_percent_of_one_core    : 241.400
+ram_mean_mb                     : 438.366
+ram_peak_mb                     : 533.100
+monitored_seconds               : 220
+algorithm                       : ORB-SLAM3 (RGB-D)
+bag                             : bag_cam
+camera_extrinsics_frame         : depth_camera_depth_optical_frame
+
+Terminé. Résultats dans : /home/soukaina/slam_tests/results/orbslam3

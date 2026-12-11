@@ -1,0 +1,7 @@
+*.mcap
+*.db3
+bag_*/
+**/rosbag*/
+__pycache__/
+*.pyc
+*.zip

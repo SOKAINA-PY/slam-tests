@@ -1,0 +1,21 @@
+[1/3] Jeu de données déjà extrait (/home/soukaina/slam_tests/orb_data) : on le réutilise. (supprime orb_data/ pour refaire)
+[2/3] ORB-SLAM3 (rejeu à vitesse réelle : ~durée du bag + chargement du vocabulaire)...
+bash: line 8:    10 Segmentation fault      (core dumped) /opt/ORB_SLAM3/Examples/RGB-D/rgbd_tum /opt/ORB_SLAM3/Vocabulary/ORBvoc.txt /work/orb_data/orbslam3_rgbd.yaml /work/orb_data /work/orb_data/associations.txt > /work/results/orbslam3/orbslam3.log 2>&1
+rgbd_tum a retourné une erreur (voir orbslam3.log)
+- Minimum Fast Threshold: 2
+There are 1 cameras in the atlas
+Camera 0 is pinhole
+
+-------
+Start processing sequence ...
+Images in the sequence: 621
+
+Shutdown
+-------
+
+median tracking time: 0.0106545
+mean tracking time: 0.0124107
+
+Saving camera trajectory to CameraTrajectory.txt ...
+[3/3] Évaluation (ATE vs vérité terrain)...
+CameraTrajectory.txt absent : ORB-SLAM3 n'a pas produit de trajectoire (voir orbslam3.log).

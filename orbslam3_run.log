@@ -1,0 +1,37 @@
+[1/3] Extraction RGB-D du bag bag_cam (quelques minutes, ~10 images/s)...
+  50 paires extraites (t = 8.4 s)
+  100 paires extraites (t = 13.4 s)
+  150 paires extraites (t = 18.4 s)
+  200 paires extraites (t = 23.4 s)
+  250 paires extraites (t = 28.4 s)
+  300 paires extraites (t = 33.4 s)
+  350 paires extraites (t = 38.4 s)
+  400 paires extraites (t = 43.4 s)
+  450 paires extraites (t = 48.4 s)
+  500 paires extraites (t = 53.4 s)
+  550 paires extraites (t = 58.4 s)
+  600 paires extraites (t = 63.4 s)
+OK : 621 paires sur 62.0 s de simulation (10.0 Hz)
+Caméra : fx=337.2 fy=337.2 cx=320.0 cy=240.0  640x480
+Extrinsèques : depth_camera_depth_optical_frame (repère optique)
+Translation base_footprint -> caméra (m) : [0.237, 0.0, 0.188]
+[2/3] ORB-SLAM3 (rejeu à vitesse réelle : ~durée du bag + chargement du vocabulaire)...
+bash: line 8:    10 Segmentation fault      (core dumped) /opt/ORB_SLAM3/Examples/RGB-D/rgbd_tum /opt/ORB_SLAM3/Vocabulary/ORBvoc.txt /work/orb_data/orbslam3_rgbd.yaml /work/orb_data /work/orb_data/associations.txt > /work/results/orbslam3/orbslam3.log 2>&1
+rgbd_tum a retourné une erreur (voir orbslam3.log)
+- Minimum Fast Threshold: 7
+There are 1 cameras in the atlas
+Camera 0 is pinhole
+
+-------
+Start processing sequence ...
+Images in the sequence: 621
+
+Shutdown
+-------
+
+median tracking time: 0.0111808
+mean tracking time: 0.0122016
+
+Saving camera trajectory to CameraTrajectory.txt ...
+[3/3] Évaluation (ATE vs vérité terrain)...
+CameraTrajectory.txt absent : ORB-SLAM3 n'a pas produit de trajectoire (voir orbslam3.log).
