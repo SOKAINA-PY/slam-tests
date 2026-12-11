@@ -84,4 +84,4 @@ Ubuntu 22.04 (WSL2 works), Docker, ROS 2 Jazzy image of rbot, Python 3 with nump
 
 ## Authors
 
-Soukaina and teammate, ENSA Agadir, Mechatronics and Automotive Technologies (MTA).
+Soukaina , ENSA Agadir, Mechatronics and Automotive Technologies (MTA).
