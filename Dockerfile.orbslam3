@@ -1,0 +1,40 @@
+# ORB-SLAM3 (v1.0) compilé sur Ubuntu 22.04 (gcc 11, OpenCV 4.5) -- sans ROS, sans interface graphique.
+# Build : bash scripts/build_orbslam3.sh   (compter 30 à 60 min, -j2 pour tenir dans 3,8 Go de RAM)
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git ca-certificates pkg-config python3 \
+      libeigen3-dev libopencv-dev \
+      libboost-serialization-dev libboost-filesystem-dev libssl-dev \
+      libglew-dev libgl1-mesa-dev libegl1-mesa-dev libepoxy-dev \
+      libx11-dev libxext-dev libxkbcommon-dev libwayland-dev wayland-protocols \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pangolin : requis pour COMPILER ORB-SLAM3 (on ne s'en sert pas à l'exécution, viewer désactivé)
+RUN git clone --depth 1 --branch v0.8 https://github.com/stevenlovegrove/Pangolin.git /opt/Pangolin \
+ && cd /opt/Pangolin && mkdir build && cd build \
+ && cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_TOOLS=OFF \
+             -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF \
+ && make -j2 && make install && ldconfig \
+ && rm -rf /opt/Pangolin/.git
+
+RUN git clone --depth 1 https://github.com/UZ-SLAMLab/ORB_SLAM3.git /opt/ORB_SLAM3
+WORKDIR /opt/ORB_SLAM3
+
+# gcc 11 / Eigen 3.4 : il faut C++14. Et on coupe le viewer dans l'exemple RGB-D (pas d'écran dans le container).
+RUN sed -i 's/++11/++14/g' CMakeLists.txt Thirdparty/DBoW2/CMakeLists.txt Thirdparty/g2o/CMakeLists.txt \
+ && sed -i 's/System::RGBD,true/System::RGBD,false/' Examples/RGB-D/rgbd_tum.cc \
+ && grep -n "System::RGBD,false" Examples/RGB-D/rgbd_tum.cc
+
+RUN cd Thirdparty/DBoW2 && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+RUN cd Thirdparty/g2o   && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+RUN cd Thirdparty/Sophus && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j2
+RUN cd Vocabulary && tar -xf ORBvoc.txt.tar.gz
+RUN mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j1 \
+ && ls -la /opt/ORB_SLAM3/Examples/RGB-D/rgbd_tum
+
+# Monde Gazebo peu texturé : on abaisse le seuil d'initialisation RGB-D (500 -> 100 points)
+RUN sed -i 's/mCurrentFrame.N>500/mCurrentFrame.N>100/' src/Tracking.cc \
+ && grep -n "mCurrentFrame.N>100" src/Tracking.cc \
+ && cd build && make -j1
